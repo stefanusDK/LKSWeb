@@ -10,12 +10,6 @@ import Schedule from './Schedule';
 import Booked from './Booked';
 import './style.css';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-
 
 function Page({ title, children })
  {
@@ -61,7 +55,7 @@ function Page({ title, children })
       name === 'booked-rooms' ? <Booked /> : <Crud key={name} />;
 
    async function logout() {
-    try { await api('/auth/logout', 'POST'); } catch { /* token is removed below anyway */ }
+    try { await api('/auth/logout', 'POST'); } catch {  }
     localStorage.removeItem('user');
     setUser(null);
   }

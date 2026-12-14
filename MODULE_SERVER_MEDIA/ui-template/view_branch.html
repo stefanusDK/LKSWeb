@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebTech Space Booking</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body style="">
+<div>
+  <div>
+    <h1 style="text-align: center;">
+      WebTech Space Booking
+    </h1>
+  </div>
+  <div class="top-bar">
+          <a href="branch">Branch</a>
+      <a href="room">Room</a>
+      <a href="activity">Activity</a>
+      <a href="schedule">Schedule</a>
+      <a href="logout">Logout</a>
+      </div>
+  <div class="l-wrap">
+    <div class="l-sidebar-article"></div>
+    <div class="l-main-article">
+        <a href="branch/create" class="button">
+    Add New Branch
+  </a>
+
+  <table>
+    <tbody><tr>
+      <th>Branch Name</th>
+      <th>Action</th>
+    </tr>
+          <tr>
+        <td>Bekasi</td>
+        <td>
+          <a href="branch/1/edit" class="button">Update</a>
+          <form action="branch/1" method="post" style="display: inline">
+            <input type="hidden" name="_token" value="DW0JUfuP9BITbJ3Q1RJZKAnqOrwziBBJ5Q8Fc2P5">            <input type="hidden" name="_method" value="delete">            <button>Delete</button>
+          </form>
+        </td>
+      </tr>
+          <tr>
+        <td>Palembang</td>
+        <td>
+          <a href="branch/2/edit" class="button">Update</a>
+          <form action="branch/2" method="post" style="display: inline">
+            <input type="hidden" name="_token" value="DW0JUfuP9BITbJ3Q1RJZKAnqOrwziBBJ5Q8Fc2P5">            <input type="hidden" name="_method" value="delete">            <button>Delete</button>
+          </form>
+        </td>
+      </tr>
+          <tr>
+        <td>Probolinggo</td>
+        <td>
+          <a href="branch/3/edit" class="button">Update</a>
+          <form action="branch/3" method="post" style="display: inline">
+            <input type="hidden" name="_token" value="DW0JUfuP9BITbJ3Q1RJZKAnqOrwziBBJ5Q8Fc2P5">            <input type="hidden" name="_method" value="delete">            <button>Delete</button>
+          </form>
+        </td>
+      </tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+
+</body></html>

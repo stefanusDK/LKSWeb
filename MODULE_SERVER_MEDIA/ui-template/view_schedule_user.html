@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebTech Space Booking</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body style="">
+<div>
+  <div>
+    <h1 style="text-align: center;">
+      WebTech Space Booking
+    </h1>
+  </div>
+  <div class="top-bar">
+          Welcome to WebTech Space Booking
+      <a href="logout">Logout</a>
+      </div>
+  <div class="l-wrap">
+    <div class="l-sidebar-article"></div>
+    <div class="l-main-article">
+        <form action="view-schedule" method="POST">
+    <input type="hidden" name="_token" value="D4xFwUjUtW6WinRchGNMxiYOtHwMmGCGPmMwDaFi">    <div class="group">
+      <select name="branch_id">
+                  <option value="1" selected="">Bekasi</option>
+                  <option value="2">Palembang</option>
+                  <option value="3">Probolinggo</option>
+              </select>
+      <input type="date" name="date" value="2018-04-19">
+      <button>Search Schedule</button>
+    </div>
+  </form>
+
+  <table>
+    <tbody><tr>
+      <th>Activity</th>
+      <th>Price</th>
+      <th>Start Time</th>
+    </tr>
+                  <tr>
+          <td>Activity 1</td>
+          <td>10000.00</td>
+          <td>
+                          <span style="padding-left:5px;padding-right:5px">15:03</span>
+                      </td>
+        </tr>
+              <tr>
+          <td>Activity 1</td>
+          <td>90000.00</td>
+          <td>
+                          <span style="padding-left:5px;padding-right:5px">14:02</span>
+                          <span style="padding-left:5px;padding-right:5px">06:06</span>
+                      </td>
+        </tr>
+                        <tr>
+          <td>Activity 3</td>
+          <td>10000.00</td>
+          <td>
+                          <span style="padding-left:5px;padding-right:5px">17:05</span>
+                          <span style="padding-left:5px;padding-right:5px">06:14</span>
+                      </td>
+        </tr>
+            </tbody></table>
+    </div>
+  </div>
+</div>
+
+
+</body></html>

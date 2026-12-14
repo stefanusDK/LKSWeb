@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebTech Space Booking</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body style="">
+<div>
+  <div>
+    <h1 style="text-align: center;">
+      WebTech Space Booking
+    </h1>
+  </div>
+  <div class="top-bar">
+          <a href="branch">Branch</a>
+      <a href="room">Room</a>
+      <a href="activity">Activity</a>
+      <a href="schedule">Schedule</a>
+      <a href="logout">Logout</a>
+      </div>
+  <div class="l-wrap">
+    <div class="l-sidebar-article"></div>
+    <div class="l-main-article">
+        <form action="schedule/1" method="POST">
+    <input type="hidden" name="_token" value="DW0JUfuP9BITbJ3Q1RJZKAnqOrwziBBJ5Q8Fc2P5">    <input type="hidden" name="_method" value="put">    <div class="group">
+      <span>Room</span>
+      <select name="room_id">
+        <option value="" selected="">--select room--</option>
+                  <option value="1" selected="">Room 61
+            (Branch: Bekasi)
+          </option>
+                  <option value="2">Room 89
+            (Branch: Bekasi)
+          </option>
+                  <option value="3">Room 43
+            (Branch: Palembang)
+          </option>
+                  <option value="4">Room 73
+            (Branch: Probolinggo)
+          </option>
+                  <option value="5">Room 28
+            (Branch: Probolinggo)
+          </option>
+              </select>
+      <span class="invalid-feedback">
+          <strong></strong>
+      </span>
+    </div>
+
+    <div class="group">
+      <span>Activity</span>
+      <select name="activity_id">
+        <option value="" selected="">--select activity--</option>
+                  <option value="1" selected="">Activity 1</option>
+                  <option value="2">Activity 2</option>
+                  <option value="3">Activity 3</option>
+              </select>
+      <span class="invalid-feedback">
+          <strong></strong>
+      </span>
+    </div>
+
+        <div class="group">
+      <span>Start Time</span>
+      <input id="start" type="datetime-local" name="start" value="2018-02-01T14:02:00">
+          </div>
+
+    <button>Add</button>
+  </form>
+    </div>
+  </div>
+</div>
+
+
+</body></html>

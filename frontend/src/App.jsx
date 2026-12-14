@@ -1,25 +1,95 @@
 import { useEffect, useState } from 'react';
 
-const HOST = 'http://localhost/XX_MODULE_SERVER/BACKEND'; // ganti XX
+
+const seed = {
+  branch: [{ id: 1, name: 'Floor 1', slug: 'floor-1' }],
+  room: [{ id: 1, name: 'Florest Room', branch_slug: 'floor-1', base_price: 50000,
+    additional_friday_price: 5000, additional_saturday_price: 6000, additional_monday_price: 15000 }],
+  activity: [{ id: 1, name: 'WebTech TV Talk Show', duration: 300, organizer_id: 2 }],
+  schedule: [],
+};
+const users = [
+  { id: 1, username: 'admin', password: 'adminP@ssW0rd', role: 'admin' },
+  { id: 2, username: 'budi.budiman', password: 'Budi1928', role: 'user' },
+];
+
+const stamp = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ');
+const time = (s) => new Date(s.replace(' ', 'T'));
 
 async function api(url, method = 'GET', body) {
-  const token = JSON.parse(localStorage.getItem('user'))?.token;
-  const res = await fetch(HOST + '/api' + url, {
-    method,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: 'Bearer ' + token }),
-    },
-    body: body && JSON.stringify(body),
-  });
-  const json = res.status === 204 ? {} : await res.json();
-  if (!res.ok) {
-    if (token && json.status === 'auth_fail') { localStorage.clear(); location.reload(); }
-    throw new Error(Object.values(json.errors || {}).flat().join(' ') || json.message);
+  const db = JSON.parse(localStorage.getItem('db')) || structuredClone(seed);
+  const user = JSON.parse(localStorage.getItem('user'));
+  const [path, query] = url.split('?');
+
+  if (path === '/v1/auth/login') {
+    const found = users.find((u) => u.username === body.username && u.password === body.password);
+    if (!found) throw new Error('Username or password you entered is incorrect.');
+    const { password, ...data } = found;
+    return { ...data, token: 'dummy' };
   }
-  return json.data;
+  if (path === '/v1/auth/logout') return {};
+
+  const find = (table, id) => db[table].find((x) => x.id == id);
+  const detail = (s) => {
+    const room = find('room', s.room_id);
+    const activity = find('activity', s.activity_id);
+    const start = time(s.start_at);
+    const end = new Date(+start + (activity?.duration || 0) * 60000);
+    return { ...s, start, end, roomData: room, activityData: activity,
+      branch: db.branch.find((b) => b.slug === room?.branch_slug)?.name,
+      room: room?.name, activity: activity?.name,
+      duration: activity?.duration + ' min', end_at: stamp(end) };
+  };
+
+  if (path === '/booked-rooms') {
+    const filter = new URLSearchParams(query);
+    const mine = db.schedule.map(detail).filter((s) =>
+      s.activityData?.organizer_id == user.id && s.roomData &&
+      (!filter.get('branch_slug') || s.roomData.branch_slug === filter.get('branch_slug')) &&
+      (!filter.get('date') || s.start_at.startsWith(filter.get('date'))));
+    return { booked_rooms: db.room.filter((r) => mine.some((s) => s.room_id == r.id)).map((r) => ({
+      room: r,
+      activities: mine.filter((s) => s.room_id == r.id).map((s) => {
+        const day = { 1: 'monday', 5: 'friday', 6: 'saturday' }[s.start.getDay()];
+        const price = r.base_price * s.activityData.duration / 60 + Number(day ? r[`additional_${day}_price`] : 0);
+        return { name: s.activity, price, start_at: s.start_at, end_at: s.end_at };
+      }),
+    })) };
+  }
+
+  const [, , table, key] = path.split('/');
+  const idField = table === 'branch' ? 'slug' : 'id';
+  const index = db[table].findIndex((x) => String(x[idField]) === key);
+
+  if (method === 'GET') {
+    const names = { branch: 'branches', room: 'rooms', activity: 'activities', schedule: 'schedules' };
+    let rows = db[table];
+    if (table === 'schedule') rows = rows.map(detail);
+    if (table === 'activity' && user.role !== 'admin') rows = rows.filter((a) => a.organizer_id == user.id);
+    return { [names[table]]: rows };
+  }
+
+  if (method === 'DELETE') db[table].splice(index, 1);
+  else {
+    const row = { ...db[table][index], ...body };
+    if (!key) row.id = Date.now();
+    if (table === 'branch') row.slug = row.name.toLowerCase().replace(/\s+/g, '-');
+    if (table === 'schedule') {
+      const next = detail(row);
+      const clash = db.schedule.filter((s) => s.id !== row.id && s.room_id == row.room_id)
+        .map(detail).some((s) => next.start < s.end && next.end > s.start);
+      if (clash) throw new Error('Schedule is overlapped with other exist schedule');
+    }
+    if (table === 'branch' && key) {
+      db.room.forEach((r) => { if (r.branch_slug === key) r.branch_slug = row.slug; });
+    }
+    if (key) db[table][index] = row;
+    else db[table].push(row);
+  }
+  localStorage.setItem('db', JSON.stringify(db));
+  return {};
 }
+
 
 const num = (name, min = 0, max = 1000000) => ({ name, type: 'number', min, max });
 const pages = {
@@ -89,9 +159,7 @@ function Crud({ page, admin }) {
   function edit(row) {
     const data = {};
     fields.forEach(({ name }) => {
-      const value = row[name] ?? row[name.replace('_id', '')];
-      const match = options[name]?.find(([v, label]) => v == value || label === value);
-      data[name] = match ? match[0] : String(value).replace(' ', 'T');
+      data[name] = name === 'start_at' ? row[name].replace(' ', 'T') : row[name];
     });
     setForm(data); setEditId(row[id]);
   }
@@ -121,7 +189,7 @@ function Crud({ page, admin }) {
         {editId && <button type="button" onClick={reset}>Cancel</button>}
       </form>
       <p style={{ color: 'red' }}>{error}</p>
-      <table border="1" cellPadding="6">
+      <table border="1" cellPadding="6" style={{ margin: 'auto' }}>
         <thead><tr>{columns.map((c) => <th key={c}>{c}</th>)}{admin && <th>action</th>}</tr></thead>
         <tbody>
           {rows.map((row) => (
@@ -145,14 +213,11 @@ function Booked() {
   const [branches, setBranches] = useState([]);
   const [filter, setFilter] = useState({});
   const [data, setData] = useState([]);
-  const [error, setError] = useState('');
 
-  useEffect(() => {
-    api('/v1/branch').then((d) => setBranches(d.branches)).catch((e) => setError(e.message));
-  }, []);
+  useEffect(() => { api('/v1/branch').then((d) => setBranches(d.branches)); }, []);
   useEffect(() => {
     const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
-    api('/booked-rooms?' + query).then((d) => setData(d.booked_rooms)).catch((e) => setError(e.message));
+    api('/booked-rooms?' + query).then((d) => setData(d.booked_rooms));
   }, [filter]);
 
   return (
@@ -162,15 +227,13 @@ function Booked() {
         {branches.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
       </select>
       <input type="date" onChange={(e) => setFilter({ ...filter, date: e.target.value })} />
-      <p style={{ color: 'red' }}>{error}</p>
+      {!data.length && <p>No booked rooms.</p>}
       {data.map(({ room, activities }) => (
         <div key={room.id}>
           <h3>{room.name}</h3>
-          <ul>
-            {activities.map((a, i) => (
-              <li key={i}>{a.name}: {a.start_at} - {a.end_at}, Rp{a.price}</li>
-            ))}
-          </ul>
+          {activities.map((a, i) => (
+            <p key={i}>{a.name}: {a.start_at} - {a.end_at}, Rp{a.price}</p>
+          ))}
         </div>
       ))}
     </>
@@ -197,9 +260,8 @@ export default function App() {
     } catch (err) { setError(err.message); }
   }
 
-  async function logout() {
-    await api('/v1/auth/logout', 'POST').catch(() => {});
-    localStorage.clear();
+  function logout() {
+    localStorage.removeItem('user');
     setUser(null); setCurrent('');
   }
 
@@ -217,7 +279,7 @@ export default function App() {
     <>
       <nav>
         {menu.map((m) => <button key={m} onClick={() => setCurrent(m)}>{m}</button>)}
-        {' '}{user.full_name || user.name || user.username}{' '}
+        {' '}{user.username}{' '}
         <button onClick={logout}>Logout</button>
       </nav>
       <h1>{page}</h1>
